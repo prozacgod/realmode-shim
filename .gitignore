@@ -1,0 +1,4 @@
+# Build Artifacts
+*.bin
+*.o
+*.elf

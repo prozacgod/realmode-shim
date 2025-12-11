@@ -26,6 +26,7 @@ The boot process consists of three stages, each embedded within the previous one
 *   **NASM**: Assembler
 *   **LD**: Linker (GNU Binutils)
 *   **QEMU**: Emulator (specifically `qemu-system-i386`)
+*   **Make**: Build automation tool
 
 ## Usage
 
@@ -34,7 +35,7 @@ The boot process consists of three stages, each embedded within the previous one
 To assemble and link the kernel:
 
 ```bash
-./build.sh
+make
 ```
 
 This produces `kernel.elf`, which contains all stages and the embedded `io.sys`.
@@ -44,4 +45,12 @@ This produces `kernel.elf`, which contains all stages and the embedded `io.sys`.
 To boot the kernel in QEMU:
 
 ```bash
-./run.sh
+make run
+```
+
+### Clean
+
+To remove build artifacts:
+
+```bash
+make clean
