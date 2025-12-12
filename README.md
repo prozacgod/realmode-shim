@@ -2,6 +2,24 @@
 
 This project implements a multi-stage bootloader shim designed to transition from a 32-bit Multiboot environment (like QEMU's `-kernel` option) or a 64-bit UEFI environment back to 16-bit real mode. The included MS-DOS boot is provided as an example payload.
 
+## Current State
+
+The QEMU `-kernel` code path successfully loads and executes the MS-DOS `io.sys` file. Upon execution, `io.sys` displays:
+
+```
+Non-System disk or error
+Replace and press any key when ready
+```
+
+This error occurs because no formatted hard drives are available for DOS to read from. The MS-DOS payload is included as an example and served as the initial motivation for the project.
+
+## Future Goals
+
+*   Implement INT 0x13 HDD simulation pointing to an in-memory FAT12 disk image containing `msdos.sys` and `command.com`
+*   Initialize VGA BIOS after exiting UEFI to enable VGA functionality for real-mode applications on modern 64-bit computers
+*   Test on real hardware
+*   Develop a driver for mounting DOS RAM drives in extended memory, accessible to real-mode DOS, potentially using techniques similar to EMM386 (hosting real-mode DOS in a virtual machine)
+
 ## Architecture
 
 The boot process consists of three stages, with different entry points depending on the boot method:
