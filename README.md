@@ -25,7 +25,7 @@ The boot process consists of three stages, with different entry points depending
 ### UEFI Path
 1.  **UEFI Loader (`uefi_loader.c`)**:
     *   **Mode**: 64-bit Long Mode (UEFI)
-    *   **Function**: Allocates memory at 0x1000 and 0x3000, copies the Trampoline and Stage 1 binaries, sets Console Mode 0, exits Boot Services, and jumps to the Trampoline.
+    *   **Function**: Allocates memory at 0x1000, copies the Trampoline to 0x1000 and Stage 1 to 0x3200, sets Console Mode 0, exits Boot Services, and jumps to the Trampoline.
 2.  **Trampoline (`uefi_entry.asm`)**:
     *   **Mode**: 64-bit Long Mode
     *   **Entry**: 0x1000
