@@ -1,0 +1,78 @@
+# Tools
+CC = gcc
+LD = ld
+OBJCOPY = objcopy
+NASM = nasm
+
+# Paths
+EFI_INC = /usr/include/efi
+EFI_LIB = /usr/lib
+
+# Flags
+CFLAGS = -I$(EFI_INC) -I$(EFI_INC)/x86_64 -I$(EFI_INC)/protocol \
+         -fpic -ffreestanding -fno-stack-protector -fno-stack-check \
+         -fshort-wchar -mno-red-zone -maccumulate-outgoing-args \
+         -Wall -Wextra -DEFI_FUNCTION_WRAPPER
+
+LDFLAGS = -shared -Bsymbolic -L$(EFI_LIB) -T elf_x86_64_efi.lds
+
+NASM_FLAGS_ELF = -f elf64
+NASM_FLAGS_BIN = -f bin
+
+# Targets
+all: BOOTX64.EFI
+
+# 1. Compile C code to ELF object
+uefi_loader.o: uefi_loader.c
+	@echo "[Compiling] $@"
+	$(CC) $(CFLAGS) -c -o $@ uefi_loader.c
+
+# 2. Assemble Entry Stub to Binary (for embedding)
+uefi_entry.bin: uefi_entry.asm
+	@echo "[Assembling Entry] $@"
+	$(NASM) $(NASM_FLAGS_BIN) -o $@ uefi_entry.asm
+
+# 3. Embed Entry Stub into ELF object
+uefi_entry_blob.o: uefi_entry.bin
+	@echo "[Embedding Entry] $@"
+	$(OBJCOPY) -I binary -O elf64-x86-64 -B i386:x86-64 uefi_entry.bin $@
+
+# 4. Build Stage 1 Binary
+stage1_32_protected.bin: stage1_32_protected.asm realmode.bin
+	@echo "[Building Stage 1] $@"
+	$(NASM) $(NASM_FLAGS_BIN) -o $@ stage1_32_protected.asm
+
+# 5. Build Stage 2 Binary
+realmode.bin: realmode.asm io.sys
+	@echo "[Building Stage 2] $@"
+	$(NASM) $(NASM_FLAGS_BIN) -o $@ realmode.asm
+
+# 6. Embed Stage 1 Binary into ELF object
+stage1_blob.o: stage1_32_protected.bin
+	@echo "[Embedding Stage 1] $@"
+	$(OBJCOPY) -I binary -O elf64-x86-64 -B i386:x86-64 stage1_32_protected.bin $@
+
+# 7. Link everything into a Shared Object (.so)
+uefi_app.so: uefi_loader.o uefi_entry_blob.o stage1_blob.o
+	@echo "[Linking] $@"
+	$(LD) $(LDFLAGS) $(EFI_LIB)/crt0-efi-x86_64.o $^ -o $@ -lgnuefi -lefi
+
+# 8. Convert Shared Object to UEFI Executable (.efi)
+BOOTX64.EFI: uefi_app.so
+	@echo "[Creating EFI] $@"
+	$(OBJCOPY) -j .text -j .sdata -j .data -j .rodata -j .dynamic -j .dynsym \
+	           -j .rel -j .rela -j .rel.* -j .rela.* -j .reloc \
+	           --target efi-app-x86_64 --subsystem=10 \
+	           uefi_app.so $@
+
+run: BOOTX64.EFI
+	@echo "[Running] QEMU UEFI..."
+	mkdir -p build/EFI/BOOT
+	cp BOOTX64.EFI build/EFI/BOOT/BOOTX64.EFI
+	qemu-system-x86_64 -bios /usr/share/ovmf/OVMF.fd -net none -device cirrus-vga -drive format=raw,file=fat:rw:build -serial stdio
+
+clean:
+	rm -f BOOTX64.EFI uefi_app.so uefi_loader.o uefi_entry.bin uefi_entry_blob.o stage1_blob.o stage1_32_protected.bin realmode.bin
+	rm -rf build efi
+
+.PHONY: all clean run

@@ -14,13 +14,13 @@ kernel.elf: loader.o linker.ld
 	@echo "[Linking] $@"
 	$(LD) $(LD_FLAGS) -o $@ loader.o
 
-loader.o: loader.asm stage1.bin
+loader.o: loader.asm stage1_32_protected.bin
 	@echo "[Building Stage 0] $@"
 	$(NASM) $(NASM_FLAGS_ELF) -o $@ loader.asm
 
-stage1.bin: stage1.asm realmode.bin
+stage1_32_protected.bin: stage1_32_protected.asm realmode.bin
 	@echo "[Building Stage 1] $@"
-	$(NASM) $(NASM_FLAGS_BIN) -o $@ stage1.asm
+	$(NASM) $(NASM_FLAGS_BIN) -o $@ stage1_32_protected.asm
 
 realmode.bin: realmode.asm io.sys
 	@echo "[Building Stage 2] $@"

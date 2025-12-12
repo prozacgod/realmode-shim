@@ -8,6 +8,11 @@ ORG 0x3200
 stage1_start:
     cli
     cld
+
+    ; DEBUG: Output 'S' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, 'S'
+    out dx, al
     
     ; We're still in 32-bit protected mode
     ; Set up segments (assuming we have a flat 32-bit descriptor)
@@ -28,6 +33,11 @@ stage1_start:
     jmp .print_loop
 .print_done:
     
+    ; DEBUG: Output 'C' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, 'C'
+    out dx, al
+
     ; Copy Stage 2 to 0x0400:0x0000 (linear 0x4000)
     mov esi, stage2_code
     mov edi, 0x4000
@@ -89,6 +99,11 @@ stage1_start:
     jmp .print_loop3
 .print_done3:
     
+    ; DEBUG: Output 'R' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, 'R'
+    out dx, al
+
     ; === REAL MODE TRANSITION ===
     cli
     

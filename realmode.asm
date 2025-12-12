@@ -6,8 +6,23 @@ BITS 16
 ORG 0x0000                     ; Offset 0 within segment 0x0400
 
 real_mode_entry:
+    ; DEBUG: Output '2' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, '1'
+    out dx, al
+
+    ; Force VGA Text Mode 3 (80x25)
+    ; This is necessary when booting from UEFI, as the screen might be in a graphics mode.
+    mov ax, 0x0003
+    int 0x10
+
     ; Set up real mode segments
     cli
+
+    ; DEBUG: Output '2' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, '2'
+    out dx, al
     
     ; DS must point to segment where our code/data is (0x0400:0x0000)
     mov ax, 0x0400
@@ -56,6 +71,11 @@ real_mode_entry:
     
     sti                        ; Enable interrupts for BIOS calls
     
+    ; DEBUG: Output 'J' to serial port 0x3F8
+    mov dx, 0x3F8
+    mov al, 'J'
+    out dx, al
+
     ; Jump to io.sys at 0x0070:0x0000
     jmp 0x0070:0x0000
 

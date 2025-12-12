@@ -2,3 +2,8 @@
 *.bin
 *.o
 *.elf
+*.log
+*.efi
+*.EFI
+NvVars
+*.so

@@ -104,5 +104,5 @@ msg_jumping: db '[Stage 0] Jumping to Stage 1...', 10, 0
 vga_cursor: dd 0xB8000
 
 stage1_code:
-    incbin "stage1.bin"
+    incbin "stage1_32_protected.bin"
 stage1_code_end:
